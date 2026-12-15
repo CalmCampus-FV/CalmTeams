@@ -74,7 +74,7 @@ final class CountryTests: XCTestCase {
         func numbers(_ code: String) -> [String] { Countries.country(code: code)?.lines.map(\.number) ?? [] }
         XCTAssertEqual(numbers("BE"), ["1813", "0800 32 123", "106", "107"])
         XCTAssertEqual(numbers("NL"), ["113"])
-        XCTAssertEqual(numbers("FR"), ["3114", "3040"])
+        XCTAssertEqual(numbers("FR"), ["3114"], "3040 is the line for students, so CalmTeams leaves it out")
         XCTAssertEqual(numbers("US"), ["988"])
         XCTAssertEqual(numbers("GB"), ["116 123"])
     }

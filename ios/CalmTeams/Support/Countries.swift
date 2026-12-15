@@ -83,11 +83,6 @@ enum Countries {
         ]),
         Country(code: "FR", emergency: "112", lines: [
             HelpLine(id: "fr-3114", name: "3114", number: "3114", kind: .crisis),
-            // The national line for students, from 1 July 2026 (etudiant.gouv.fr/fr/3040).
-            HelpLine(id: "fr-3040", name: "3040, ligne étudiante", number: "3040", kind: .listening, always: false,
-                     hours: LocalizedText(en: "Monday to Friday from 10:00 to 21:00, Saturday from 10:00 to 14:00",
-                                          nl: "Maandag tot vrijdag van 10 tot 21 uur, zaterdag van 10 tot 14 uur",
-                                          fr: "Du lundi au vendredi de 10 h à 21 h, le samedi de 10 h à 14 h")),
         ]),
         Country(code: "GB", emergency: "999", lines: [
             HelpLine(id: "gb-samaritans", name: "Samaritans", number: "116 123", kind: .listening),
