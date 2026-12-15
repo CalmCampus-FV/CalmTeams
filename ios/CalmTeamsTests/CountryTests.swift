@@ -1,0 +1,90 @@
+import XCTest
+@testable import CalmTeams
+
+/// The country decides the emergency number and the helplines, so anyone anywhere can use the app.
+final class CountryTests: XCTestCase {
+    private func makeSettings(region: String?) -> AppSettings {
+        let name = "calmcampus.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return AppSettings(defaults: defaults, deviceLanguage: { .en }, deviceRegion: { region })
+    }
+
+    func testCountryFollowsTheIPhoneRegionUntilChosen() {
+        XCTAssertEqual(makeSettings(region: "BE").country?.code, "BE")
+        XCTAssertEqual(makeSettings(region: "US").country?.emergency, "911")
+        XCTAssertEqual(makeSettings(region: "GB").country?.emergency, "999")
+        XCTAssertEqual(makeSettings(region: "AU").country?.emergency, "000")
+    }
+
+    func testUnlistedOrMissingRegionShowsAnotherCountry() {
+        for region in ["JP", "BR", nil] {
+            let settings = makeSettings(region: region)
+            XCTAssertNil(settings.country)
+            XCTAssertEqual(settings.countrySelection, Countries.otherCode)
+        }
+    }
+
+    func testChoosingACountryOverridesTheRegionAndPersists() {
+        let name = "calmcampus.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        let settings = AppSettings(defaults: defaults, deviceLanguage: { .en }, deviceRegion: { "BE" })
+        settings.countrySelection = "NL"
+        XCTAssertEqual(settings.country?.code, "NL")
+        XCTAssertEqual(AppSettings(defaults: defaults, deviceLanguage: { .en }, deviceRegion: { "BE" }).country?.code, "NL")
+        settings.countrySelection = Countries.otherCode
+        XCTAssertNil(settings.country)
+        settings.reset()
+        XCTAssertEqual(settings.country?.code, "BE")
+    }
+
+    func testFirstHelpLineFollowsTheAppLanguage() {
+        let defaults = UserDefaults(suiteName: "first-line-\(UUID().uuidString)")!
+        let french = AppSettings(defaults: defaults, deviceLanguage: { .fr }, deviceRegion: { "BE" })
+        XCTAssertTrue(french.firstHelpLine?.languages.contains("fr") ?? false)
+        let dutch = AppSettings(defaults: defaults, deviceLanguage: { .nl }, deviceRegion: { "BE" })
+        XCTAssertTrue(dutch.firstHelpLine?.languages.contains("nl") ?? false)
+        XCTAssertEqual(makeSettings(region: "FR").firstHelpLine?.id, "fr-3114")
+    }
+
+    func testEveryCountryHasAnEmergencyNumberAndAtLeastOneLine() {
+        XCTAssertGreaterThanOrEqual(Countries.all.count, 16)
+        XCTAssertEqual(Set(Countries.all.map(\.code)).count, Countries.all.count, "duplicate country")
+        var ids = Set<String>()
+        for country in Countries.all {
+            XCTAssertEqual(country.code.count, 2)
+            XCTAssertEqual(country.code, country.code.uppercased())
+            XCTAssertFalse(country.emergency.isEmpty)
+            XCTAssertTrue(country.emergency.allSatisfy(\.isNumber), "\(country.code) emergency \(country.emergency)")
+            XCTAssertFalse(country.lines.isEmpty, "\(country.code) has no helpline")
+            for line in country.lines {
+                XCTAssertTrue(ids.insert(line.id).inserted, "duplicate line id \(line.id)")
+                XCTAssertTrue(line.id.hasPrefix(country.code.lowercased() + "-"), line.id)
+                XCTAssertGreaterThanOrEqual(line.tel.count, 3, line.id)
+                XCTAssertTrue(line.tel.allSatisfy { $0.isNumber || $0 == "+" }, line.id)
+                XCTAssertNotNil(URL(string: "tel:" + line.tel), line.id)
+                XCTAssertTrue(line.always || line.hours != nil, "\(line.id) says neither 24/7 nor its hours")
+                XCTAssertFalse(line.always && line.hours != nil, "\(line.id) has hours but says 24/7")
+            }
+        }
+    }
+
+    func testKnownNumbers() {
+        func numbers(_ code: String) -> [String] { Countries.country(code: code)?.lines.map(\.number) ?? [] }
+        XCTAssertEqual(numbers("BE"), ["1813", "0800 32 123", "106", "107"])
+        XCTAssertEqual(numbers("NL"), ["113"])
+        XCTAssertEqual(numbers("FR"), ["3114", "3040"])
+        XCTAssertEqual(numbers("US"), ["988"])
+        XCTAssertEqual(numbers("GB"), ["116 123"])
+    }
+
+    func testCountryNamesComeFromIOSInTheAppLanguage() {
+        let belgium = Countries.country(code: "be")
+        XCTAssertEqual(belgium?.name(.en), "Belgium")
+        XCTAssertEqual(belgium?.name(.nl), "België")
+        XCTAssertEqual(belgium?.name(.fr), "Belgique")
+        let sorted = Countries.sorted(for: .en).map { $0.name(.en) }
+        XCTAssertEqual(sorted, sorted.sorted())
+    }
+}

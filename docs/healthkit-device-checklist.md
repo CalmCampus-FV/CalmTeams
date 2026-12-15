@@ -13,5 +13,5 @@ Run on a real iPhone with a dev or TestFlight build signed with the paid team. T
 - [ ] Switch the in-app language en, nl, fr: all card text switches; the system sheet stays in the device language.
 - [ ] Largest accessibility text size and VoiceOver: card readable, rows read as sentences, nothing cut off.
 - [ ] Delete my data: card returns to the connect state; confirm the About text about iOS managing Health access.
-- [ ] Settings, Privacy and Security, Health, CalmCampus shows read access for the `HealthMetric` types only, nothing else, and no write access.
+- [ ] Settings, Privacy and Security, Health, CalmTeams shows read access for the `HealthMetric` types only, nothing else, and no write access.
 - [ ] The weekly check-in result level is identical with and without Health connected.

@@ -4,8 +4,8 @@ This project follows the [Contributor Covenant, version 2.1](https://www.contrib
 
 In short: be respectful, welcoming and constructive. Harassment, discrimination and personal attacks are not tolerated.
 
-Because CalmCampus is about student wellbeing, please also take extra care with discussion of mental health: no stigmatising language, and no graphic descriptions of self-harm.
+Because CalmTeams is about wellbeing, please also take extra care with discussion of mental health: no stigmatising language, and no graphic descriptions of self-harm.
 
 ## Reporting
 
-To report a violation, use GitHub's private channel: open a [private security advisory](https://github.com/CalmCampus-FV/CalmApp/security/advisories/new) and mark it as a conduct report. Maintainers will review it confidentially.
+To report a violation, use GitHub's private channel: open a [private security advisory](https://github.com/CalmCampus-FV/CalmTeams/security/advisories/new) and mark it as a conduct report. Maintainers will review it confidentially.

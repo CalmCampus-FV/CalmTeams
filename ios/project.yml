@@ -1,5 +1,5 @@
-name: CalmCampus
-# The real iOS app. Generate with `xcodegen generate` (the .xcodeproj is gitignored).
+name: CalmTeams
+# CalmTeams by CalmCampus. Generate with `xcodegen generate` (the .xcodeproj is gitignored).
 
 options:
   bundleIdPrefix: app.calmcampus
@@ -13,20 +13,20 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
-    # Increase this by 1 before every TestFlight upload. Edit here, not in Xcode.
-    CURRENT_PROJECT_VERSION: "9"
+    # Increase this by 1 before every TestFlight upload. Edit here, not in Xcode. Build 1 is uploaded.
+    CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
 
 targets:
-  CalmCampus:
+  CalmTeams:
     type: application
     platform: iOS
     sources:
-      - CalmCampus
+      - CalmTeams
     info:
       path: Config/Info.plist
       properties:
-        CFBundleDisplayName: CalmCampus
+        CFBundleDisplayName: CalmTeams
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
@@ -35,50 +35,12 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [en, fr, nl]
         # English fallback. The system sheet uses the en, nl and fr InfoPlist.strings in Resources/.
-        NSHealthShareUsageDescription: "CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app."
+        NSHealthShareUsageDescription: "CalmTeams reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app. Your company never sees it."
         # Apple refuses uploads with the HealthKit entitlement and no write purpose string (ITMS-90683),
         # even for read only apps. The app never writes: requestAuthorization uses toShare: [].
-        NSHealthUpdateUsageDescription: "CalmCampus never writes anything to Apple Health. It only reads, on this iPhone."
-    # Read only Apple Health (the types in CalmCampus/Health/HealthMetric.swift), in the foreground only: never writes (the write
-    # purpose string above only says so), no background delivery, no background mode, no health records. The older daily check-in
-    # lives in Legacy/ and is not part of this target.
-    entitlements:
-      path: CalmCampus/CalmCampus.entitlements
-      properties:
-        com.apple.developer.healthkit: true
-        com.apple.developer.healthkit.access: []
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.calmcampus.ios
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # iPhone only. Set on the target because XcodeGen's target default (1,2) overrides the project setting.
-        TARGETED_DEVICE_FAMILY: "1"
-
-  # CalmTeams by CalmCampus: the same app for people at work, built from the same sources with the
-  # CALMTEAMS flag (CalmCampus/App/Product.swift). Its own bundle id, name and Health texts
-  # (CalmTeams/Resources). Same read only Health access and the same rules as CalmCampus.
-  CalmTeams:
-    type: application
-    platform: iOS
-    sources:
-      - path: CalmCampus
-        excludes:
-          - "Resources/*.lproj"
-          - CalmCampus.entitlements
-      - CalmTeams
-    info:
-      path: Config/TeamsInfo.plist
-      properties:
-        CFBundleDisplayName: CalmTeams
-        UILaunchScreen: {}
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIRequiresFullScreen: true
-        CFBundleShortVersionString: $(MARKETING_VERSION)
-        CFBundleVersion: $(TEAMS_PROJECT_VERSION)
-        ITSAppUsesNonExemptEncryption: false
-        CFBundleLocalizations: [en, fr, nl]
-        NSHealthShareUsageDescription: "CalmTeams reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app. Your company never sees it."
         NSHealthUpdateUsageDescription: "CalmTeams never writes anything to Apple Health. It only reads, on this iPhone."
+    # Read only Apple Health (the types in CalmTeams/Health/HealthMetric.swift), in the foreground only: never
+    # writes (the write purpose string above only says so), no background delivery, no background mode, no health records.
     entitlements:
       path: CalmTeams/CalmTeams.entitlements
       properties:
@@ -87,30 +49,20 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.calmcampus.teams
-        # Its own icon (CalmTeams/Resources/TeamsAssets.xcassets, from design/brand/logo/calmteams).
-        ASSETCATALOG_COMPILER_APPICON_NAME: TeamsIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # iPhone only. Set on the target because XcodeGen's target default (1,2) overrides the project setting.
         TARGETED_DEVICE_FAMILY: "1"
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CALMTEAMS"
-        # Its own build numbers, raised before each CalmTeams upload.
-        TEAMS_PROJECT_VERSION: "1"
 
-  CalmCampusTests:
+  CalmTeamsTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - CalmCampusTests
-      # The old daily planner and its tests keep running here. Pure Foundation code only;
-      # the old daily UI and SwiftData model stay out of every target. SleepSegment now lives
-      # in the app (CalmCampus/Health) and reaches the tests through @testable import.
-      - path: Legacy/DailyTests
-      - path: Legacy/Daily/Checkin
-        excludes:
-          - CheckinView.swift
+      - CalmTeamsTests
     dependencies:
-      - target: CalmCampus
+      - target: CalmTeams
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.calmcampus.ios.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.calmcampus.teams.tests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
@@ -118,11 +70,7 @@ schemes:
     build:
       targets:
         CalmTeams: all
-  CalmCampus:
-    build:
-      targets:
-        CalmCampus: all
-        CalmCampusTests: [test]
+        CalmTeamsTests: [test]
     test:
       targets:
-        - CalmCampusTests
+        - CalmTeamsTests
