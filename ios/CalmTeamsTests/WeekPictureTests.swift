@@ -97,14 +97,16 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(make(days).steps?.relation, .about)
     }
 
-    func testDailyValuesAreKeptOldestFirstWithGaps() {
+    func testDailyValuesAreKeptOldestFirstWithGaps() throws {
         var days = HealthFixtures.days(week: nil, 8000, usual: nil, 8000)
         days[0].steps = 9100 // yesterday
         days[6].steps = nil  // seven days ago
         let picture = make(days)
         let daily = picture.daily[.steps] ?? []
         XCTAssertEqual(daily.count, 7)
-        XCTAssertNil(daily.first ?? 0)
+        // The oldest day is there, without a value. Unwrap the list's optional first: `daily.first ?? 0`
+        // reads differently in different Xcode versions and failed in CI.
+        XCTAssertNil(try XCTUnwrap(daily.first))
         XCTAssertEqual(daily.last ?? nil, 9100)
         XCTAssertEqual(picture.windowStart, day(-7))
         XCTAssertNil(picture.daily[.restingHeartRate], "no bars for a metric that is not shown")
