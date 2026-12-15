@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>CalmCampus</string>
+	<string>CalmTeams</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,9 +29,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>CalmCampus reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app.</string>
+	<string>CalmTeams reads your sleep, activity, time in daylight, mindful minutes, heart rate and State of Mind from Apple Health, only on this iPhone, to show how your week is going next to your check-in answers. Nothing leaves your phone. You can say no and still use the app. Your company never sees it.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>CalmCampus never writes anything to Apple Health. It only reads, on this iPhone.</string>
+	<string>CalmTeams never writes anything to Apple Health. It only reads, on this iPhone.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiresFullScreen</key>

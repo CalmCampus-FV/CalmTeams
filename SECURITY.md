@@ -1,10 +1,10 @@
 # Security Policy
 
-CalmCampus handles sensitive wellbeing data, so privacy and security reports are taken seriously.
+CalmTeams handles sensitive wellbeing data, so privacy and security reports are taken seriously.
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue**. Use GitHub's private reporting instead: go to the [Security tab](https://github.com/CalmCampus-FV/CalmApp/security/advisories/new) and choose *Report a vulnerability*.
+Please **do not open a public issue**. Use GitHub's private reporting instead: go to the [Security tab](https://github.com/CalmCampus-FV/CalmTeams/security/advisories/new) and choose *Report a vulnerability*.
 
 Include what you found, how to reproduce it, and the impact. You can expect an initial response within a week.
 

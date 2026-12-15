@@ -1,6 +1,6 @@
-# Contributing to CalmCampus
+# Contributing to CalmTeams
 
-Thanks for your interest. CalmCampus is a student prototype, so small, focused changes are easiest to review.
+Thanks for your interest. CalmTeams is a student project, so small, focused changes are easiest to review.
 
 ## Before you start
 
@@ -18,12 +18,12 @@ These come from the product's principles and are not negotiable:
 ## Development
 
 ```bash
-cd ios && xcodegen generate && open -a Xcode CalmCampus.xcodeproj
-xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
+cd ios && xcodegen generate && open -a Xcode CalmTeams.xcodeproj
+xcodebuild test -project ios/CalmTeams.xcodeproj -scheme CalmTeams \
   -destination 'platform=iOS Simulator,name=iPhone 16'
 ```
 
-Edit `project.yml`, not the generated `.xcodeproj`. Logic such as the weekly scoring in `ios/CalmCampus/Weekly/` and the legacy planner in `ios/Legacy/Daily/Checkin/` should stay pure and covered by unit tests.
+Edit `project.yml`, not the generated `.xcodeproj`. Logic such as the weekly scoring in `ios/CalmTeams/Weekly/` should stay pure and covered by unit tests.
 
 ## Pull requests
 

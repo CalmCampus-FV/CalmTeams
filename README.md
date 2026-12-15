@@ -1,49 +1,31 @@
-# CalmCampus for iPhone
+# CalmTeams by CalmCampus for iPhone
 
-**A privacy-first wellness check-in for university students. All answers stay on the phone.**
+**A private weekly check-in for people at work. All answers stay on the phone, and the employer never sees them.**
 
-[![CI](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml/badge.svg)](https://github.com/CalmCampus-FV/CalmApp/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+CalmTeams is the work version of CalmCampus. The person enters the code their company gave them (or goes on without one), answers four skippable yes or no questions about their week, and sees where support is: the company's own support next to the national helplines. It does not diagnose or treat anything, and it does not replace a doctor.
 
-[calmcampus.app](https://calmcampus.app/)
+> We are students, not medical professionals. CalmTeams does not diagnose or treat. We strongly suggest talking to a doctor or the support your company offers. If you are in crisis, contact your local emergency number or a crisis line.
 
-CalmCampus is a short, private check-in that gives students a picture of how they are doing and shows existing student support if they want it. It does not diagnose or treat anything, and it does not replace a doctor or student services.
-
-> We are students, not medical professionals. CalmCampus does not diagnose or treat. If you need help, we strongly suggest a doctor or your student support service. If you are in crisis, contact your local emergency number or a crisis line.
-
-## Status
-
-This repository holds the native iOS app (SwiftUI + SwiftData, iOS 17+). The app is a weekly check-in of at most four skippable yes or no questions, in English, French and Dutch, with no accounts and no analytics. It is the first public version, for TestFlight and later the App Store. If the student chooses to connect it, the app also reads wellbeing data from Apple Health (sleep, activity, time in daylight, mindful minutes, heart rate, breathing and State of Mind) (read only, optional, processed only on the phone and never stored) and shows the past 7 days next to the student's own usual week. The Support tab follows the student's country (from the iPhone's region, changeable): its emergency number and national helplines, with a pointer to Find A Helpline for countries the app does not list yet. That code lives in `ios/CalmCampus/Health/`, and the HealthKit entitlement is declared in `ios/project.yml`. The earlier daily adaptive check-in planner is kept in `ios/Legacy/` for reference and its tests. Screen time is planned.
-
-The website lives in [CalmCampus-FV/CalmWeb](https://github.com/CalmCampus-FV/CalmWeb), university demos in [CalmCampus-FV/CalmUni](https://github.com/CalmCampus-FV/CalmUni), company demos in [CalmCampus-FV/CalmBiz](https://github.com/CalmCampus-FV/CalmBiz), and the research and design archive in [CalmCampus-FV/CalmCampus](https://github.com/CalmCampus-FV/CalmCampus).
+This private repository was split from [CalmCampus-FV/CalmApp](https://github.com/CalmCampus-FV/CalmApp) at 8bdd281. See `CLAUDE.md` for the layout and rules.
 
 ## Getting started
 
 You need macOS with full Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). The `.xcodeproj` files are generated from `ios/project.yml` and are not committed.
 
 ```bash
-cd ios && xcodegen generate && open -a Xcode CalmCampus.xcodeproj
+cd ios && xcodegen generate && open -a Xcode CalmTeams.xcodeproj
 
-xcodebuild test -project ios/CalmCampus.xcodeproj -scheme CalmCampus \
-  -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -project ios/CalmTeams.xcodeproj -scheme CalmTeams \
+  -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO
 ```
 
 ## Releasing to TestFlight
 
 1. Increase `CURRENT_PROJECT_VERSION` by 1 in `ios/project.yml` (and `MARKETING_VERSION` for a new version).
 2. Run `cd ios && xcodegen generate`.
-3. In Xcode, archive the CalmCampus scheme for Any iOS Device (Product, Archive).
-4. Upload the archive from the Xcode Organizer (Distribute App, TestFlight).
+3. Archive the CalmTeams scheme for Any iOS Device with automatic signing, and upload it to App Store Connect.
 
-Capabilities and signing settings come from `ios/project.yml`, never from the Xcode UI, because the project is regenerated. The HealthKit entitlement and both Health usage strings (read and write) are declared there too.
-
-The App ID `app.calmcampus.ios` must have HealthKit enabled at developer.apple.com. The privacy policy URL for App Store Connect is https://docs.calmcampus.app/privacy/ (CalmDocs).
-
-## Design principles
-
-- All data stays on the phone. No cloud storage, analytics or accounts.
-- Wellness wording, not medical claims.
-- Every check-in question can be skipped.
+Capabilities and signing come from `ios/project.yml`, never from the Xcode UI. The App ID `app.calmcampus.teams` has HealthKit enabled. The privacy policy URL for App Store Connect is https://docs.calmcampus.app/teams/privacy/ (CalmDocs).
 
 ## Team
 
