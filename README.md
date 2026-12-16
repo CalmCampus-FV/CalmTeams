@@ -6,7 +6,7 @@ CalmTeams is the work version of CalmCampus. The person enters the code their co
 
 > We are students, not medical professionals. CalmTeams does not diagnose or treat. We strongly suggest talking to a doctor or the support your company offers. If you are in crisis, contact your local emergency number or a crisis line.
 
-This private repository was split from [CalmCampus-FV/CalmApp](https://github.com/CalmCampus-FV/CalmApp) at 8bdd281. See `CLAUDE.md` for the layout and rules.
+This private repository was split from [CalmCampus-FV/CalmCampus](https://github.com/CalmCampus-FV/CalmCampus) at 8bdd281. See `CLAUDE.md` for the layout and rules.
 
 ## Getting started
 
