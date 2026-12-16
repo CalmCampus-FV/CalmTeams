@@ -47,7 +47,7 @@ struct Country: Identifiable, Equatable {
 /// Countries with checked numbers. Anyone elsewhere sees the "another country" page, which
 /// points to their local emergency number and to Find A Helpline.
 ///
-/// Checked on 14 December 2026 against each service's own site or a government page.
+/// Checked on 16 December 2026 against each service's own site or a government page.
 /// Re-check every number before each release.
 enum Countries {
     /// Stored as the country choice when the person picks a country that is not in the list.
@@ -92,16 +92,13 @@ enum Countries {
             HelpLine(id: "ie-samaritans", name: "Samaritans", number: "116 123", kind: .listening),
         ]),
         Country(code: "IT", emergency: "112", lines: [
-            HelpLine(id: "it-telefono-amico", name: "Telefono Amico", number: "02 2327 2327", kind: .listening, always: false,
-                     hours: LocalizedText(en: "Every day from 9:00 to midnight", nl: "Elke dag van 9 tot 24 uur",
-                                          fr: "Tous les jours de 9 h à minuit"),
-                     free: false),
+            HelpLine(id: "it-telefono-amico", name: "Telefono Amico", number: "02 2327 2327", kind: .listening, free: false),
         ]),
         Country(code: "LU", emergency: "112", lines: [
             HelpLine(id: "lu-sos-detresse", name: "SOS Détresse", number: "45 45 45", kind: .listening, always: false,
-                     hours: LocalizedText(en: "Every day from 11:00 to 23:00, later at weekends",
-                                          nl: "Elke dag van 11 tot 23 uur, in het weekend langer",
-                                          fr: "Tous les jours de 11 h à 23 h, plus tard le week-end")),
+                     hours: LocalizedText(en: "Every day from 11:00 to 23:00, on Fridays and Saturdays until 3:00",
+                                          nl: "Elke dag van 11 tot 23 uur, op vrijdag en zaterdag tot 3 uur",
+                                          fr: "Tous les jours de 11 h à 23 h, le vendredi et le samedi jusqu'à 3 h")),
         ]),
         Country(code: "NL", emergency: "112", lines: [
             HelpLine(id: "nl-113", name: "113 Zelfmoordpreventie", number: "113", kind: .crisis),
