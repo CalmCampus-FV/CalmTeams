@@ -27,6 +27,16 @@ final class WeekPictureTests: XCTestCase {
         XCTAssertEqual(picture.steps?.relation, .higher)
     }
 
+    /// Sleep moves by 30 minutes a night, whatever the usual: one hour less every night is lower.
+    func testSleepComparesByThirtyMinutes() {
+        XCTAssertEqual(HealthMetric.sleep.comparison, .difference(tolerance: 0.5))
+        XCTAssertEqual(make(HealthFixtures.days(week: 6.5, nil, usual: 7.5, nil)).sleep?.relation, .lower)
+        XCTAssertEqual(make(HealthFixtures.days(week: 7.0, nil, usual: 7.5, nil)).sleep?.relation, .about)
+        XCTAssertEqual(make(HealthFixtures.days(week: 8.0, nil, usual: 7.5, nil)).sleep?.relation, .about)
+        XCTAssertEqual(make(HealthFixtures.days(week: 6.9, nil, usual: 7.5, nil)).sleep?.relation, .lower)
+        XCTAssertEqual(make(HealthFixtures.days(week: 8.1, nil, usual: 7.5, nil)).sleep?.relation, .higher)
+    }
+
     func testBoundariesReadAsAbout() {
         XCTAssertEqual(make(HealthFixtures.days(week: nil, 8500, usual: nil, 10000)).steps?.relation, .about)
         XCTAssertEqual(make(HealthFixtures.days(week: nil, 11500, usual: nil, 10000)).steps?.relation, .about)

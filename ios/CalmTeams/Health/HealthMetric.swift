@@ -16,12 +16,16 @@ enum HealthMetric: String, CaseIterable, Hashable {
 
     /// How "this week" is compared with the usual. Most values compare as a ratio. State of
     /// Mind valence runs from -1 to 1, and sleep regularity is a small number of minutes, so
-    /// both compare by difference.
+    /// both compare by difference. Sleep (in hours) compares by difference too: a week counts as
+    /// lower or higher once the nightly average moves more than 30 minutes from the usual,
+    /// whatever the usual is. A 15 percent margin would let a full hour less every night read
+    /// as "about your usual".
     enum Comparison: Equatable { case ratio, difference(tolerance: Double) }
 
     var comparison: Comparison {
         switch self {
         case .stateOfMind: .difference(tolerance: 0.15)
+        case .sleep: .difference(tolerance: 0.5)
         case .sleepRegularity: .difference(tolerance: 20)
         default: .ratio
         }
