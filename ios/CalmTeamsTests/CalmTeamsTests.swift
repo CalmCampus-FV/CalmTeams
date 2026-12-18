@@ -26,6 +26,18 @@ final class CalmTeamsTests: XCTestCase {
         XCTAssertTrue(Companies.listed.allSatisfy { $0.code != Companies.example.code })
     }
 
+    /// BubblyDoo is in every build, Release included, and only reachable by its code.
+    func testBubblyDooIsListedByItsCode() {
+        XCTAssertEqual(Companies.listed.map(\.code), ["BUBBLYDOO"])
+        XCTAssertEqual(Companies.company(code: "bubbly doo")?.support.id, "bubblydoo")
+        XCTAssertNil(Companies.company(code: "BubblyDoo NV"))
+        let support = Companies.bubblyDoo.support
+        XCTAssertEqual(Set(support.serviceForLevel.keys), ["notice", "support", "care"])
+        for service in support.services {
+            XCTAssertNotNil(service.name.fr); XCTAssertNotNil(service.purpose.fr)
+        }
+    }
+
     func testTheCodeIsStoredAndDeletedWithTheOtherSettings() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "CalmTeamsTests"))
         defaults.removePersistentDomain(forName: "CalmTeamsTests")

@@ -14,7 +14,7 @@ This repository is public, so anything in `Support/Companies.swift` (company cod
 ## The app
 
 - The first screen asks for a company code (never a list of companies, so there is no public customer list and nobody lands on a company's support by picking a name). "I don't have a code" goes on with the national helplines only. The code can be entered, changed or removed later in Support and About.
-- A company is a code plus an `Institution` (services, the service for each result, local lines), shown in Support and on the result screen. `Companies.listed` stays empty until a company agrees in writing, and its contacts are only those it gives. Debug builds add an example company (code EXAMPLE) with no contacts.
+- A company is a code plus an `Institution` (services, the service for each result, local lines), shown in Support and on the result screen. `Companies.listed` holds only companies that agreed in writing (today BubblyDoo, code BUBBLYDOO), and its contacts are only those it gives. Debug builds add an example company (code EXAMPLE) with no contacts.
 - The employer never sees answers, the week or Health data, and the app sends nothing anywhere. No reports to companies, not even group totals.
 - Four skippable yes/no questions about the past week (sleep, planning work, energy, avoiding friends, colleagues or plans), then an optional step marking what shaped the week (deadlines or a busy period, feeling ill, travelled, a big social event, nothing special), then a result, My weeks, Support and About. Marks are stored per week, shown next to the result and the Health numbers, removed by Delete my data, and never part of the result.
 - Languages: English, French ("tu") and Dutch ("je"). Default to the device language when it is one of those three.
