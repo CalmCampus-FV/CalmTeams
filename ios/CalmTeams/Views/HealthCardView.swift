@@ -228,7 +228,7 @@ struct HealthConnectButton: View {
     var body: some View {
         Button {
             settings.healthConnected = true
-            Task { await health.connect() }
+            Task { await health.connect(stillConnected: { settings.healthConnected }) }
         } label: {
             Label(settings.text(.healthConnect), systemImage: "heart.text.square")
         }
