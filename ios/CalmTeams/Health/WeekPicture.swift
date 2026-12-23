@@ -69,11 +69,12 @@ struct WeekPicture: Equatable {
         var picture = WeekPicture()
         picture.windowStart = windowStart
         for kind in HealthMetric.allCases {
-            guard let value = metric(window.compactMap { $0.values[kind] },
-                                     usual.compactMap { $0.values[kind] }, comparison: kind.comparison)
+            // Values that are not finite or implausibly large count as missing days.
+            func usable(_ day: HealthDay) -> Double? { day.values[kind].flatMap { HealthDay.isUsable($0) ? $0 : nil } }
+            guard let value = metric(window.compactMap(usable), usual.compactMap(usable), comparison: kind.comparison)
             else { continue }
             picture.metrics[kind] = value
-            picture.daily[kind] = windowDays.map { byDay[$0]?.values[kind] }
+            picture.daily[kind] = windowDays.map { byDay[$0].flatMap(usable) }
         }
         return picture
     }
@@ -111,6 +112,7 @@ struct WeekPicture: Equatable {
 
     /// The daily average over the days that have a value.
     static func mean(_ values: [Double]) -> Double? {
-        values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+        let usable = values.filter(HealthDay.isUsable)
+        return usable.isEmpty ? nil : usable.reduce(0, +) / Double(usable.count)
     }
 }

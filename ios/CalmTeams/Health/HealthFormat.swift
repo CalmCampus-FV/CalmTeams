@@ -2,16 +2,25 @@ import Foundation
 
 /// Turns Apple Health numbers into short, rounded, localised text. Pure and testable.
 enum HealthFormat {
+    /// `value / step` rounded, times `step`, as an `Int`. Never traps: NaN, infinity and huge
+    /// values are limited to the accepted range first.
+    private static func roundedInt(_ value: Double, toNearest step: Int) -> Int {
+        guard value.isFinite else { return 0 }
+        let limit = HealthDay.maximumMagnitude
+        let limited = min(max(value, -limit), limit)
+        return Int((limited / Double(step)).rounded()) * step
+    }
+
     /// "6 h 45 min", rounded to the nearest 5 minutes.
     static func sleep(hours: Double, language: AppLanguage) -> String {
-        let minutes = Int((hours * 60 / 5).rounded()) * 5
+        let minutes = roundedInt(hours.isFinite ? hours * 60 : 0, toNearest: 5)
         return String(format: S.healthHoursMinutes.text(language), locale: language.locale,
                       minutes / 60, minutes % 60)
     }
 
     /// "7,210" in English, rounded to the nearest ten, with the language's thousands separator.
     static func steps(_ count: Double, language: AppLanguage) -> String {
-        let rounded = Int((count / 10).rounded()) * 10
+        let rounded = roundedInt(count, toNearest: 10)
         let formatter = NumberFormatter()
         formatter.locale = language.locale
         formatter.numberStyle = .decimal
@@ -41,7 +50,7 @@ enum HealthFormat {
 
     /// "35 min" or "1 h 10 min", rounded to the nearest 5 minutes.
     static func duration(minutes: Double, language: AppLanguage) -> String {
-        let rounded = Int((minutes / 5).rounded()) * 5
+        let rounded = roundedInt(minutes, toNearest: 5)
         if rounded < 60 {
             return String(format: S.healthMinutes.text(language), locale: language.locale, String(rounded))
         }
@@ -91,7 +100,8 @@ enum HealthFormat {
     /// seven equal parts.
     static func mood(valence: Double) -> S {
         let labels: [S] = [.healthMood1, .healthMood2, .healthMood3, .healthMood4, .healthMood5, .healthMood6, .healthMood7]
-        let index = Int(((min(max(valence, -1), 1) + 1) / 2 * 7).rounded(.down))
+        let clamped = valence.isFinite ? min(max(valence, -1), 1) : 0
+        let index = Int(((clamped + 1) / 2 * 7).rounded(.down))
         return labels[min(index, labels.count - 1)]
     }
 

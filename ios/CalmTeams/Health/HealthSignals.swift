@@ -18,8 +18,18 @@ struct HealthDay: Equatable {
         self.asleepHours = asleepHours
     }
 
+    /// Largest magnitude accepted from Apple Health for any daily value. Far above anything a
+    /// person can produce in a day (steps, minutes, hours, beats), far below what overflows `Int`.
+    static let maximumMagnitude = 10_000_000.0
+
+    /// False for NaN, infinity and absurdly large numbers, which another app with access to
+    /// Apple Health could write. Such values are treated as "no data".
+    static func isUsable(_ value: Double) -> Bool {
+        value.isFinite && abs(value) <= maximumMagnitude
+    }
+
     var steps: Int? {
-        get { values[.steps].map { Int($0) } }
+        get { values[.steps].flatMap { Self.isUsable($0) ? Int($0) : nil } }
         set { values[.steps] = newValue.map(Double.init) }
     }
 
@@ -116,7 +126,11 @@ final class HealthKitSignals: HealthSignalProvider {
             collection.enumerateStatistics(from: start, to: end) { stats, _ in
                 let quantity = read.options == .cumulativeSum ? stats.sumQuantity() : stats.averageQuantity()
                 if let quantity {
-                    byDay[stats.startDate]?.values[read.metric] = quantity.doubleValue(for: read.unit)
+                    let value = quantity.doubleValue(for: read.unit)
+                    // An implausible value counts as "no data", never as zero.
+                    if HealthDay.isUsable(value) {
+                        byDay[stats.startDate]?.values[read.metric] = value
+                    }
                 }
             }
         }
@@ -151,7 +165,8 @@ final class HealthKitSignals: HealthSignalProvider {
             if let samples = try? await query.result(for: store) {
                 let perDay = Dictionary(grouping: samples) { calendar.startOfDay(for: $0.startDate) }
                 for (day, logs) in perDay where byDay[day] != nil && !logs.isEmpty {
-                    byDay[day]?.values[.stateOfMind] = logs.map(\.valence).reduce(0, +) / Double(logs.count)
+                    let valence = logs.map(\.valence).reduce(0, +) / Double(logs.count)
+                    if HealthDay.isUsable(valence) { byDay[day]?.values[.stateOfMind] = valence }
                 }
             }
         }
