@@ -14,3 +14,7 @@ DerivedData/
 # Editors
 *.swp
 .history
+
+# Test results and coverage written by CI (scripts/xccov-to-sonar.py)
+TestResults.xcresult/
+sonar-coverage.xml
