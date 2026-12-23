@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Converts an Xcode .xcresult bundle into SonarQube Generic Test Coverage XML.
 
-Only app sources under ios/CalmTeams/ in this repository are kept.
-Run from the repository root:
+Only app sources under ios/CalmTeams/ in this repository are kept. The bundle must sit in
+the repository root. Run from the repository root:
     python3 scripts/xccov-to-sonar.py TestResults.xcresult sonar-coverage.xml
 """
 import os
@@ -21,6 +21,19 @@ def xccov(*args):
         text=True,
     )
     return result.stdout
+
+
+def bundle_path(argument, root):
+    """Returns the .xcresult bundle in the repository root that the argument names.
+
+    The path given to xcrun comes from the directory listing, never from the command line,
+    so it is always an absolute path inside the repository and cannot be read as an option.
+    """
+    wanted = os.path.realpath(argument)
+    for entry in os.scandir(root):
+        if entry.is_dir() and entry.name.endswith(".xcresult") and os.path.join(root, entry.name) == wanted:
+            return os.path.join(root, entry.name)
+    sys.exit(f"xccov-to-sonar.py: {argument} is not a .xcresult bundle in {root}")
 
 
 def source_files(xcresult, root):
@@ -49,8 +62,8 @@ def line_hits(output):
 def main():
     if len(sys.argv) != 3:
         sys.exit("usage: python3 scripts/xccov-to-sonar.py TestResults.xcresult sonar-coverage.xml")
-    xcresult, output_path = sys.argv[1], sys.argv[2]
     root = os.path.realpath(os.getcwd())
+    xcresult, output_path = bundle_path(sys.argv[1], root), sys.argv[2]
 
     coverage = ET.Element("coverage", version="1")
     covered = total = 0
