@@ -106,7 +106,7 @@ struct WelcomeHealthStep: View {
                 connecting = true
                 settings.healthConnected = true
                 Task {
-                    await health.connect()
+                    await health.connect(stillConnected: { settings.healthConnected })
                     settings.welcomeSeen = true
                 }
             } label: {

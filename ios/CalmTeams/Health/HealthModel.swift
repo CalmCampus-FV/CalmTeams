@@ -23,6 +23,8 @@ final class HealthModel {
     @ObservationIgnored private var lastRead: Date?
     /// Only the newest read may set the state, so an older, slower read never wins.
     @ObservationIgnored private var generation = 0
+    /// Counts opt-outs, so a `connect()` already in flight can tell the person has since opted out.
+    @ObservationIgnored private var optOutEpoch = 0
 
     init(provider: HealthSignalProvider, calendar: Calendar = .current, now: @escaping () -> Date = { .now }) {
         self.provider = provider
@@ -35,6 +37,7 @@ final class HealthModel {
     func refresh(connected: Bool, force: Bool = false) async {
         guard provider.isAvailable else { state = .unavailable; return }
         guard connected else {
+            optOutEpoch += 1
             generation += 1
             lastRead = nil
             state = .notConnected
@@ -57,10 +60,18 @@ final class HealthModel {
     /// Only called from the "Connect Apple Health" button, after the caller has set
     /// `settings.healthConnected = true`. The system sheet shows only if iOS still needs to
     /// ask; if it was answered before, this just reads again.
-    func connect() async {
+    ///
+    /// Authorization suspends, and the person may choose to stop showing Apple Health meanwhile.
+    /// So the opt-out epoch and the current preference are checked again before every read, and
+    /// a connection that was overtaken by an opt-out ends without reading anything.
+    func connect(stillConnected: () -> Bool = { true }) async {
+        let epoch = optOutEpoch
+        guard stillConnected() else { return }
         if await provider.needsAuthorizationRequest() {
+            guard epoch == optOutEpoch, stillConnected() else { return }
             await provider.requestAccess()
         }
+        guard epoch == optOutEpoch, stillConnected() else { return }
         await refresh(connected: true, force: true)
     }
 }
